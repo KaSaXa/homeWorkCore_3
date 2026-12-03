@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class ProductBasket {
     private final Map<String, List<Product>> products = new HashMap<>();
@@ -24,34 +25,28 @@ public class ProductBasket {
     }
 
     public double getTotalPrice() {
-        double total = 0;
-        for (List<Product> list : products.values()) {
-            for (Product product : list) {
-                total += product.getPrice();
-            }
-        }
-        return total;
+        return products.values().stream()
+                .flatMap(List::stream)
+                .mapToDouble(Product::getPrice)
+                .sum();
     }
 
     public int countSpecialProducts() {
-        int count = 0;
-        for (List<Product> list : products.values()) {
-            for (Product product : list) {
-                if (product.isSpecial()) {
-                    count++;
-                }
-            }
-        }
-        return count;
+        return (int) getSpecialCount();
+    }
+
+    private long getSpecialCount() {
+        return products.values().stream()
+                .flatMap(List::stream)
+                .filter(Product::isSpecial)
+                .count();
     }
 
     public void printBasket() {
-        for (List<Product> list : products.values()) {
-            for (Product product : list) {
-                System.out.println(product);
-            }
-        }
+        products.values().stream()
+                .flatMap(List::stream)
+                .forEach(System.out::println);
         System.out.println("Итого: " + getTotalPrice());
-        System.out.println("Специальных товаров: " + countSpecialProducts());
+        System.out.println("Специальных товаров: " + getSpecialCount());
     }
 }

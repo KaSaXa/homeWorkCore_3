@@ -3,6 +3,7 @@ package com.example.shop;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 public class SearchEngine {
     private final Set<Searchable> items = new HashSet<>();
@@ -15,16 +16,9 @@ public class SearchEngine {
     }
 
     public Set<Searchable> search(String query) {
-        Set<Searchable> result = new TreeSet<>(new SearchableComparator());
-        for (Searchable item : items) {
-            if (item == null) {
-                continue;
-            }
-            if (item.getSearchTerm().contains(query)) {
-                result.add(item);
-            }
-        }
-        return result;
+        return items.stream()
+                .filter(item -> item.getSearchTerm().contains(query))
+                .collect(Collectors.toCollection(() -> new TreeSet<>(new SearchableComparator())));
     }
 
     public Searchable searchBest(String query) throws BestResultNotFound {
